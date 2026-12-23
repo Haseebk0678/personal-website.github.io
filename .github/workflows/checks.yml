@@ -1,0 +1,26 @@
+name: Portfolio checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint && npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          docker build -t portfolio ..
+          docker run --rm -d -p 127.0.0.1:8080:80 portfolio
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8080/ -o /dev/null
+      - run: npm test
+        env:
+          BASE_URL: http://127.0.0.1:8080
