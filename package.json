@@ -2,7 +2,7 @@
   "name": "portfolio-checks",
   "private": true,
   "scripts": {
-    "lint": "biome lint ../books.js ../chess.js ../style.css *.js && html-validate ../index.html",
+    "lint": "biome lint assets/js assets/css tests playwright.config.js && html-validate index.html",
     "test": "playwright test",
     "check": "npm run lint && npm test && npm audit --audit-level=high"
   },
@@ -10,6 +10,8 @@
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
     "@playwright/test": "^1.66.1",
-    "html-validate": "^11.30.0"
+    "html-validate": "^11.30.0",
+    "istanbul-lib-coverage": "^3.2.2",
+    "v8-to-istanbul": "^9.3.0"
   }
 }

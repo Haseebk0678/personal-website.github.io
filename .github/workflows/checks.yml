@@ -6,9 +6,9 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    defaults:
-      run:
-        working-directory: checks
+    outputs:
+      coverage: ${{ steps.browser.outputs.coverage }}
+      preview: ${{ steps.preview.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -17,11 +17,58 @@ jobs:
       - run: npm ci
       - run: npm run lint && npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
-      - run: docker build -t portfolio ..
+      - run: docker build -t portfolio .
       - name: Start nginx and wait for the portfolio
         run: |
           docker run --rm -d -p 127.0.0.1:8080:80 portfolio
           curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:8080/ -o /dev/null
-      - run: npm test
+      - id: browser
+        run: npm test
         env:
           BASE_URL: http://127.0.0.1:8080
+      - name: Package interactive site and screenshots
+        run: |
+          mkdir preview
+          cp -R index.html assets preview/
+          cp test-results/*/desktop.png test-results/*/phone.png preview/
+      - uses: actions/upload-artifact@v4
+        id: preview
+        with:
+          name: portfolio-preview
+          path: preview/
+          retention-days: 14
+          if-no-files-found: error
+
+  report:
+    needs: validate
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    name: JavaScript coverage ${{ needs.validate.outputs.coverage }}%
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update the preview and coverage comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COVERAGE: ${{ needs.validate.outputs.coverage }}
+          PREVIEW: ${{ needs.validate.outputs.preview }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          repo="repos/$GITHUB_REPOSITORY"
+          current=$(gh api "$repo/pulls/$PR" --jq .head.sha)
+          if [ "$current" != "$HEAD_SHA" ]; then exit 0; fi
+          comments="$repo/issues/$PR/comments"
+          id=$(gh api "$comments" --paginate --jq '.[] | select(.user.login=="github-actions[bot]" and (.body | startswith("<!-- portfolio-preview -->"))) | .id' | head -1)
+          body="<!-- portfolio-preview -->
+          **JavaScript line coverage · $COVERAGE%** for \`${HEAD_SHA:0:7}\`
+
+          [Download the interactive preview and screenshots]($PREVIEW)
+
+          Extract the ZIP and open \`index.html\`. Includes desktop and phone screenshots. Available for 14 days."
+          if [ -n "$id" ]; then
+            gh api --silent -X PATCH "$repo/issues/comments/$id" -f body="$body"
+          else
+            gh api --silent -X POST "$comments" -f body="$body"
+          fi
