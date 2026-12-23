@@ -93,12 +93,17 @@ test("the reward flies from the egg to the shelf and resets", async ({
 }) => {
 	await test.step("WHEN checkmate and three rapid taps occur", async () => {
 		await page.emulateMedia({ reducedMotion: "no-preference" });
-		await page.evaluate(() => {
+		await page.evaluate(async () => {
 			document.querySelector("#chess").scrollIntoView({ behavior: "instant" });
 
 			document.querySelector('[data-square="e1"]').click();
+			await Promise.resolve();
 			document.querySelector('[data-square="e8"]').click();
-			for (let hit = 0; hit < 3; hit++) document.querySelector("#egg").click();
+			await Promise.resolve();
+			for (let hit = 0; hit < 3; hit++) {
+				document.querySelector("#egg").click();
+				await Promise.resolve();
+			}
 		});
 	});
 	await test.step("THEN the reward flies from the egg to the shelf", async () => {

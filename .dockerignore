@@ -3,3 +3,7 @@
 !assets/
 !assets/**
 **/.DS_Store
+assets/app.js.map
+!src/
+src/*
+!src/style.css

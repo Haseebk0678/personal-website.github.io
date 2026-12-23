@@ -25,9 +25,8 @@ test("navigation, assets, layout and accessibility", async ({
 			"assets/docs/resume.pdf",
 			"assets/images/portrait.png",
 			"assets/images/chai.svg",
-			"assets/css/style.css",
-			"assets/js/books.js",
-			"assets/js/chess.js",
+			"src/style.css",
+			"assets/app.js",
 		]) {
 			expect((await request.get(`/${path}`)).ok(), path).toBe(true);
 		}

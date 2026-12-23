@@ -5,7 +5,7 @@ const test = base.extend({
 		await use(page);
 		const entries = await page.coverage.stopJSCoverage();
 		const scripts = entries.filter((entry) =>
-			entry.url.includes("/assets/js/"),
+			entry.url.includes("/assets/app.js"),
 		);
 		await info.attach("coverage", {
 			body: JSON.stringify(scripts),
