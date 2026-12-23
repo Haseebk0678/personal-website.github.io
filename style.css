@@ -178,4 +178,4 @@ button[hidden] { display:none }
 #egg { touch-action:manipulation }
 #egg svg { position:absolute; inset:0; stroke:#542616; stroke-width:3; stroke-linejoin:round; fill:none }
 #egg path { display:none }
-#egg[data-hits="1"] path:first-child, #egg[data-hits="2"] path { display:block }
+#egg[data-hits="2"] path, #egg[data-hits="1"] path:first-child { display:block }
