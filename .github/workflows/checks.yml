@@ -10,17 +10,18 @@ jobs:
       run:
         working-directory: checks
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm ci
       - run: npm run lint && npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
-      - run: |
-          docker build -t portfolio ..
+      - run: docker build -t portfolio ..
+      - name: Start nginx and wait for the portfolio
+        run: |
           docker run --rm -d -p 127.0.0.1:8080:80 portfolio
-          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8080/ -o /dev/null
+          curl --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 -fsS http://127.0.0.1:8080/ -o /dev/null
       - run: npm test
         env:
           BASE_URL: http://127.0.0.1:8080
