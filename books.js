@@ -81,6 +81,7 @@ egg.onclick = () => {
 		return;
 	}
 	egg.disabled = true;
+	for (const animation of egg.getAnimations()) animation.cancel();
 	egg.classList.add("cracked");
 	bonus.hidden = false;
 	const reward = document.querySelector("#reward");
