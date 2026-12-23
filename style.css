@@ -48,7 +48,6 @@ a:hover { color: #ae3217; text-decoration: underline; text-underline-offset: .25
   html { scroll-behavior:smooth }
   figure a { transition:transform .3s }
   figure a:hover,figure a:focus-visible { transform:translate(12%,-15%) }
-  article:has(a:hover) svg { transform:rotate(-4deg) }
 }
 @media (max-width:850px) {
   section,footer,.hero { grid-template-columns:1fr; gap:2rem }
