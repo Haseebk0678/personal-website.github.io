@@ -1,0 +1,10 @@
+*
+!index.html
+!style.css
+!chess.js
+!books.js
+!resume.pdf
+!images/
+images/*
+!images/chai.svg
+!images/portrait.png
