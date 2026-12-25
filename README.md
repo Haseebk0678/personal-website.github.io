@@ -1,6 +1,6 @@
 # Haseeb Khan’s portfolio
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit http://127.0.0.1:8000. The committed bundle works directly on GitHub Pages. After editing React code, run `npm ci` once and `npm run build` to regenerate `assets/app.js`. Commit the updated bundle with its source. CI checks for drift.
+Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit http://127.0.0.1:8000. The committed bundle works directly on GitHub Pages. Run `npm ci` once and `npm run dev` for Vite with React Fast Refresh. Use `npm run build` to regenerate `assets/app.js` and `assets/app.css`. Commit both bundles with their source. The local preview includes a Roam link to the separate dashboard on port 8040. CI checks for drift.
 
 ## Layout
 
@@ -32,4 +32,4 @@ From the root, run `docker build -t portfolio .` and then `docker run --rm -p 12
 
 ## Books
 
-Edit the book entries shared by the portfolio and `books.html` in `src/Bookshelf.tsx`. Each dialog has a “To be added” placeholder for personal notes. Checkmate reveals an egg. Cracking it with three hits unlocks the third book until reset or reload.
+Edit the book entries shared by the portfolio and `books.html` in `src/Bookshelf.tsx`. Each dialog has a “To be added” placeholder for personal notes. Checkmate reveals an egg. Cracking it with three hits unlocks the third book in the same browser and origin. Resetting the puzzle keeps the reward. Clearing site data clears it.

@@ -3,9 +3,5 @@
 !assets/
 !assets/**
 **/.DS_Store
-assets/app.js.map
-!src/
-src/*
-!src/style.css
-!src/library.css
+assets/*.map
 !books.html

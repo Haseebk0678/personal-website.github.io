@@ -99,15 +99,15 @@ test("move king, reset, and solve with rook", async ({ page }, info) => {
 	await test.step("THEN the unlocked recommendation appears on the full shelf", async () => {
 		await expect(page.locator("#bonus")).toBeVisible();
 	});
-	await test.step("WHEN a legacy unlock exists on reload", async () => {
+	await test.step("WHEN the visitor returns home and reloads", async () => {
 		await page.getByRole("link", { name: "← Haseeb Khan" }).click();
 		await page.evaluate(() =>
 			localStorage.setItem("portfolio.mateInOne", "solved"),
 		);
 		await page.reload();
 	});
-	await test.step("THEN the puzzle starts locked", async () => {
-		await expect(bonus).toBeHidden();
+	await test.step("THEN the book stays unlocked and the puzzle is fresh", async () => {
+		await expect(bonus).toBeVisible();
 		await expect(egg).toBeHidden();
 	});
 });
@@ -149,8 +149,8 @@ test("the reward flies from the egg to the shelf and resets", async ({
 	await test.step("WHEN the puzzle resets", async () => {
 		await page.locator("#reset").click();
 	});
-	await test.step("THEN the egg and book disappear", async () => {
-		await expect(page.locator("#bonus")).toBeHidden();
+	await test.step("THEN the egg disappears but the book stays unlocked", async () => {
+		await expect(page.locator("#bonus")).toBeVisible();
 		await expect(page.locator("#egg")).toBeHidden();
 	});
 });

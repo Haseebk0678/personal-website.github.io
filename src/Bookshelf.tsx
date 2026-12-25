@@ -1,3 +1,5 @@
+import styles from "./Library.module.css";
+import { animate } from "motion/mini";
 import { useLayoutEffect, useRef, useState } from "react";
 const books = [
 	{
@@ -57,27 +59,22 @@ function Book({
 		const dx = start.left + start.width / 2 - end.right;
 		const dy = start.top + start.height / 2 - end.top - end.height / 2;
 		if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			cover.animate(
-				[
-					{
-						transform: `translate(${dx}px,${dy}px) perspective(900px) rotateY(-78deg)`,
-					},
-					{
-						transform: `translate(${dx / 2}px,${dy / 2 - 30}px) perspective(900px) rotateY(-55deg)`,
-					},
-					{ transform: "translate(0,0) perspective(900px) rotateY(0)" },
-				],
-				{ duration: 550, easing: "ease-out" },
+			animate(
+				cover,
+				{
+					transform: [
+						`translate(${dx}px,${dy}px) perspective(900px) rotateY(-78deg)`,
+						`translate(${dx / 2}px,${dy / 2 - 30}px) perspective(900px) rotateY(-55deg)`,
+						"translate(0,0) perspective(900px) rotateY(0)",
+					],
+				},
+				{ duration: 0.55, ease: "easeOut" },
 			);
 		}
 	}
 	return (
 		<div ref={bonusRef} id={book.secret ? "bonus" : undefined} hidden={hidden}>
-			<button
-				type="button"
-				aria-haspopup="dialog"
-				onClick={open}
-			>
+			<button type="button" aria-haspopup="dialog" onClick={open}>
 				{facing ? <Cover book={book} /> : book.title}
 			</button>
 			<dialog ref={dialog} aria-label={book.title}>
@@ -143,20 +140,23 @@ function flyToShelf(
 	};
 }
 
+export function readUnlock() {
+	try {
+		return localStorage.getItem("portfolio.egg.cracked") === "yes";
+	} catch {
+		return false;
+	}
+}
 export default function Bookshelf({
 	reward,
+	unlocked,
 }: {
 	reward: HTMLButtonElement | null;
+	unlocked: boolean;
 }) {
 	const bonus = useRef<HTMLDivElement>(null);
 	const [discovered, setDiscovered] = useState(false);
 	useLayoutEffect(() => {
-		try {
-			if (reward) sessionStorage.setItem("bonusBook", "yes");
-			else sessionStorage.removeItem("bonusBook");
-		} catch {
-			/* Browsing still works with storage disabled. */
-		}
 		if (!reward || !bonus.current) {
 			setDiscovered(false);
 			return;
@@ -188,7 +188,7 @@ export default function Bookshelf({
 						key={book.title}
 						book={book}
 						bonusRef={book.secret ? bonus : undefined}
-						hidden={!!book.secret && !reward}
+						hidden={!!book.secret && !unlocked}
 					/>
 				))}
 			</div>
@@ -197,15 +197,9 @@ export default function Bookshelf({
 }
 
 export function Library() {
-	const [unlocked] = useState(() => {
-		try {
-			return sessionStorage.getItem("bonusBook") === "yes";
-		} catch {
-			return false;
-		}
-	});
+	const unlocked = readUnlock();
 	return (
-		<main className="library">
+		<main className={styles.library}>
 			<nav aria-label="Bookshelf navigation">
 				<a href="index.html">← Haseeb Khan</a>
 				<i>Reading room</i>
@@ -214,7 +208,10 @@ export function Library() {
 				My <i>bookshelf.</i>
 			</h1>
 			<p>Pick a book to open it.</p>
-			<div className="shelf display-shelf">
+			<div
+				data-testid="reading-shelf"
+				className={`shelf ${styles.displayShelf}`}
+			>
 				{books.map((book) => (
 					<Book
 						key={book.title}

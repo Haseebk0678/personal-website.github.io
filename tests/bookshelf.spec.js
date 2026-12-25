@@ -35,7 +35,7 @@ test("dedicated bookshelf supports keyboard reading", async ({
 	const cover = page.getByRole("button", { name: "The Secret History" });
 	await test.step("THEN only the public recommendations appear", async () => {
 		await expect(page).toHaveURL(/books\.html$/);
-		await expect(page.locator(".display-shelf > div:visible")).toHaveCount(2);
+		await expect(page.locator("[data-testid=reading-shelf] > div:visible")).toHaveCount(2);
 		await expect(page.locator("#board")).toHaveCount(0);
 		await expect(page.locator("#bonus")).toBeHidden();
 		expect(
