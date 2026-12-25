@@ -14,20 +14,45 @@ const books = [
 	},
 	{
 		title: "Ready Player One",
+		secret: true,
 		url: "https://www.penguinrandomhouse.com/books/209887/ready-player-one-by-ernest-cline/",
 		art: "M20 22H60V12H80V42H70V52H60V62H50V72H40V82H20V62H30V52H40V42H20Z M50 22V32H60V22Z",
 		author: "Ernest Cline",
 	},
 ];
 
-function Book({ book, bonusRef, hidden }) {
-	const dialog = useRef(null);
-	function open(event) {
+type Title = (typeof books)[number];
+function Cover({ book }: { book: Title }) {
+	return (
+		<>
+			{book.title}
+			<svg viewBox="0 0 100 100" aria-hidden="true">
+				<path d={book.art} />
+			</svg>
+			<em>{book.author}</em>
+		</>
+	);
+}
+function Book({
+	book,
+	bonusRef,
+	hidden,
+	facing = false,
+}: {
+	book: Title;
+	bonusRef?: React.RefObject<HTMLDivElement | null>;
+	hidden: boolean;
+	facing?: boolean;
+}) {
+	const dialog = useRef<HTMLDialogElement>(null);
+	function open(event: React.MouseEvent<HTMLButtonElement>) {
 		const spine = event.currentTarget;
 		const book = dialog.current;
+		if (!book) return;
 		const start = spine.getBoundingClientRect();
 		book.showModal();
 		const cover = book.querySelector("a");
+		if (!cover) return;
 		const end = cover.getBoundingClientRect();
 		const dx = start.left + start.width / 2 - end.right;
 		const dy = start.top + start.height / 2 - end.top - end.height / 2;
@@ -47,17 +72,17 @@ function Book({ book, bonusRef, hidden }) {
 		}
 	}
 	return (
-		<div ref={bonusRef} id={bonusRef ? "bonus" : undefined} hidden={hidden}>
-			<button type="button" aria-haspopup="dialog" onClick={open}>
-				{book.title}
+		<div ref={bonusRef} id={book.secret ? "bonus" : undefined} hidden={hidden}>
+			<button
+				type="button"
+				aria-haspopup="dialog"
+				onClick={open}
+			>
+				{facing ? <Cover book={book} /> : book.title}
 			</button>
 			<dialog ref={dialog} aria-label={book.title}>
 				<a href={book.url}>
-					{book.title}
-					<svg viewBox="0 0 100 100" aria-hidden="true">
-						<path d={book.art} />
-					</svg>
-					<em>{book.author} ↗</em>
+					<Cover book={book} />
 				</a>
 				<div className="page">
 					<h3>My thoughts</h3>
@@ -71,12 +96,16 @@ function Book({ book, bonusRef, hidden }) {
 	);
 }
 // Animate the actual spine in document coordinates so it stays aligned as the page scrolls.
-function flyToShelf(square, bonus, onFinish) {
+function flyToShelf(
+	square: HTMLElement,
+	bonus: HTMLElement,
+	onFinish: () => void,
+) {
 	const start = square.getBoundingClientRect();
 	const end = bonus.getBoundingClientRect();
 	const x = start.left + start.width / 2 - end.left - end.width / 2;
 	const y = start.top + start.height / 2 - end.top - end.height / 2;
-	const pose = (dx, dy, angle, scale) =>
+	const pose = (dx: number, dy: number, angle: number, scale: number) =>
 		`translate(${dx}px,${dy}px) rotate(${angle}deg) scale(${scale})`;
 
 	const flight = bonus.animate(
@@ -96,7 +125,7 @@ function flyToShelf(square, bonus, onFinish) {
 		if (end.top < 0 || end.bottom > innerHeight) {
 			document
 				.querySelector(".shelf")
-				.scrollIntoView({ behavior: "smooth", block: "center" });
+				?.scrollIntoView({ behavior: "smooth", block: "center" });
 		}
 	}, 410);
 	function finish() {
@@ -114,11 +143,21 @@ function flyToShelf(square, bonus, onFinish) {
 	};
 }
 
-export default function Bookshelf({ reward }) {
-	const bonus = useRef(null);
+export default function Bookshelf({
+	reward,
+}: {
+	reward: HTMLButtonElement | null;
+}) {
+	const bonus = useRef<HTMLDivElement>(null);
 	const [discovered, setDiscovered] = useState(false);
 	useLayoutEffect(() => {
-		if (!reward) {
+		try {
+			if (reward) sessionStorage.setItem("bonusBook", "yes");
+			else sessionStorage.removeItem("bonusBook");
+		} catch {
+			/* Browsing still works with storage disabled. */
+		}
+		if (!reward || !bonus.current) {
 			setDiscovered(false);
 			return;
 		}
@@ -134,7 +173,9 @@ export default function Bookshelf({ reward }) {
 				<h2>
 					Favorite <i>books.</i>
 				</h2>
-				<p>Pick a book off the shelf.</p>
+				<p>
+					<a href="books.html">Browse my bookshelf ↗</a>
+				</p>
 				<p id="discovery" hidden={!discovered}>
 					Nice, you found the secret Easter egg! My third book recommendation is{" "}
 					<i>Ready Player One</i>. (If you’ve read it, the Easter egg will make
@@ -142,15 +183,47 @@ export default function Bookshelf({ reward }) {
 				</p>
 			</div>
 			<div className="shelf">
-				{books.map((book, index) => (
+				{books.map((book) => (
 					<Book
 						key={book.title}
 						book={book}
-						bonusRef={index === 2 ? bonus : undefined}
-						hidden={index === 2 && !reward}
+						bonusRef={book.secret ? bonus : undefined}
+						hidden={!!book.secret && !reward}
 					/>
 				))}
 			</div>
 		</section>
+	);
+}
+
+export function Library() {
+	const [unlocked] = useState(() => {
+		try {
+			return sessionStorage.getItem("bonusBook") === "yes";
+		} catch {
+			return false;
+		}
+	});
+	return (
+		<main className="library">
+			<nav aria-label="Bookshelf navigation">
+				<a href="index.html">← Haseeb Khan</a>
+				<i>Reading room</i>
+			</nav>
+			<h1>
+				My <i>bookshelf.</i>
+			</h1>
+			<p>Pick a book to open it.</p>
+			<div className="shelf display-shelf">
+				{books.map((book) => (
+					<Book
+						key={book.title}
+						book={book}
+						facing
+						hidden={!!book.secret && !unlocked}
+					/>
+				))}
+			</div>
+		</main>
 	);
 }

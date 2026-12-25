@@ -2,19 +2,23 @@
   "name": "portfolio-checks",
   "private": true,
   "scripts": {
-    "lint": "biome lint src tests playwright.config.js && html-validate index.html",
+    "lint": "biome lint src tests scripts playwright.config.js && html-validate index.html books.html",
     "test": "playwright test",
-    "check": "npm run lint && npm test && npm audit --audit-level=high",
-    "build": "esbuild src/main.jsx --bundle --jsx=automatic --minify --sourcemap=external --legal-comments=inline --outfile=assets/app.js",
-    "pretest": "npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm audit --audit-level=high",
+    "build": "esbuild src/main.tsx --bundle --jsx=automatic --minify --sourcemap=external --legal-comments=inline --outfile=assets/app.js",
+    "pretest": "npm run build && node scripts/preview.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
     "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
     "html-validate": "^11.30.0",
     "istanbul-lib-coverage": "^3.2.2",
+    "typescript": "^7.1.2",
     "v8-to-istanbul": "^9.3.0"
   },
   "dependencies": {

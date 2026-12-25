@@ -1,4 +1,4 @@
 FROM nginx:stable-alpine
-COPY index.html /usr/share/nginx/html/
+COPY index.html books.html /usr/share/nginx/html/
 COPY assets/ /usr/share/nginx/html/assets/
-COPY src/style.css /usr/share/nginx/html/src/
+COPY src/style.css src/library.css /usr/share/nginx/html/src/

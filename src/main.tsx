@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
-import Bookshelf from "./Bookshelf";
+import Bookshelf, { Library } from "./Bookshelf";
 import ChessPuzzle from "./ChessPuzzle";
 
 function Experience() {
@@ -64,7 +64,7 @@ function Experience() {
 }
 
 function Portfolio() {
-	const [reward, setReward] = useState(null);
+	const [reward, setReward] = useState<HTMLButtonElement | null>(null);
 	return (
 		<>
 			{" "}
@@ -75,7 +75,7 @@ function Portfolio() {
 				<nav aria-label="Main">
 					<a href="#work">Work</a>
 					<a href="#about">About</a>
-					<a href="#books">Books</a>
+					<a href="books.html">Books</a>
 					<a href="#contact">Contact ↘</a>
 				</nav>
 			</header>
@@ -103,7 +103,7 @@ function Portfolio() {
 							width="800"
 							height="800"
 						/>
-						<a href="#books">
+						<a href="books.html">
 							<span className="visually-hidden">Explore the bookshelf</span>
 							<svg viewBox="0 0 140 120" aria-hidden="true">
 								<path
@@ -160,4 +160,8 @@ function Portfolio() {
 		</>
 	);
 }
-createRoot(document.getElementById("root")).render(<Portfolio />);
+const root = document.getElementById("root");
+if (root)
+	createRoot(root).render(
+		location.pathname.endsWith("/books.html") ? <Library /> : <Portfolio />,
+	);

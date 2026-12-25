@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run lint && npm audit --audit-level=high
+      - run: npm run typecheck && npm run lint && npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - run: npm run build && git diff --exit-code -- assets/app.js
       - run: docker build -t portfolio .
@@ -29,11 +29,7 @@ jobs:
           BASE_URL: http://127.0.0.1:8080
       - name: Package interactive site and screenshots
         run: |
-          mkdir -p preview/src
-          cp src/style.css preview/src/
-          cp -R index.html assets preview/
-          rm preview/assets/app.js.map
-          cp test-results/*/desktop.png test-results/*/phone.png preview/
+          cp test-results/*/*.png preview/
       - uses: actions/upload-artifact@v4
         id: preview
         with:

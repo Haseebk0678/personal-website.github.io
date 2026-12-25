@@ -1,13 +1,20 @@
 import { useState, useRef, useLayoutEffect } from "react";
-const initial = { e1: "♖", g1: "♔", g8: "♚", f7: "♟", g7: "♟", h7: "♟" };
-const names = {
+const initial: Record<string, string> = {
+	e1: "♖",
+	g1: "♔",
+	g8: "♚",
+	f7: "♟",
+	g7: "♟",
+	h7: "♟",
+};
+const names: Record<string, string> = {
 	"♖": "white rook",
 	"♔": "white king",
 	"♚": "black king",
 	"♟": "black pawn",
 };
 // Legal first moves for this fixed mate-in-one position.
-const moves = {
+const moves: Record<string, string[]> = {
 	e1: "a1 b1 c1 d1 f1 e2 e3 e4 e5 e6 e7 e8".split(" "),
 	g1: "f1 f2 g2 h2 h1".split(" "),
 };
@@ -17,22 +24,33 @@ const squares = Array.from(
 	(_, i) => "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)),
 );
 
-export default function ChessPuzzle({ onReward }) {
-	const [selected, select] = useState(null);
+export default function ChessPuzzle({
+	onReward,
+}: {
+	onReward: (egg: HTMLButtonElement | null) => void;
+}) {
+	const [selected, select] = useState("");
 	const [position, setPosition] = useState(initial);
 	const [message, setMessage] = useState("");
 	const [hits, setHits] = useState(0);
-	const drag = useRef(null);
-	const egg = useRef(null);
-	const reward = useRef(null);
+	const drag = useRef<{
+		cell: HTMLButtonElement;
+		x: number;
+		y: number;
+		id: number;
+		moving?: boolean;
+	} | null>(null);
+	const egg = useRef<HTMLButtonElement>(null);
+	const reward = useRef<HTMLAnchorElement>(null);
 	const solved = position.e8 === "♖";
 	const done = position !== initial;
 	const cracked = hits === 3;
 	useLayoutEffect(() => {
-		if (solved) (cracked ? reward : egg).current.focus({ preventScroll: true });
+		if (solved)
+			(cracked ? reward : egg).current?.focus({ preventScroll: true });
 	}, [solved, cracked]);
 
-	function play(square) {
+	function play(square: string) {
 		if (done) return;
 		if (moves[square]) {
 			select(square);
@@ -40,10 +58,10 @@ export default function ChessPuzzle({ onReward }) {
 		} else if (moves[selected]?.includes(square)) {
 			setPosition({
 				...initial,
-				[selected]: null,
+				[selected]: "",
 				[square]: initial[selected],
 			});
-			select(null);
+			select("");
 			setMessage(
 				square === "e8"
 					? "Re8# — checkmate! Crack the egg."
@@ -54,11 +72,11 @@ export default function ChessPuzzle({ onReward }) {
 				selected ? "Choose a marked square." : "Pick a white piece first.",
 			);
 	}
-	function start(event) {
+	function start(event: React.PointerEvent<HTMLButtonElement>) {
 		if (event.button !== 0 || drag.current) return;
 		event.preventDefault();
 		const cell = event.currentTarget;
-		play(cell.dataset.square);
+		play(cell.dataset.square || "");
 		cell.setPointerCapture(event.pointerId);
 		drag.current = {
 			cell,
@@ -67,32 +85,38 @@ export default function ChessPuzzle({ onReward }) {
 			id: event.pointerId,
 		};
 	}
-	function move(event) {
+	function move(event: React.PointerEvent) {
 		const current = drag.current;
 		if (current?.id !== event.pointerId) return;
 		const dx = event.clientX - current.x,
 			dy = event.clientY - current.y;
 		if (Math.hypot(dx, dy) > 5) current.moving = true;
 		if (current.moving)
-			current.cell.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`;
+			(current.cell.firstElementChild as SVGElement).style.transform =
+				`translate(${dx}px,${dy}px)`;
 	}
-	function release(event) {
+	function release(event: React.PointerEvent) {
 		const current = drag.current;
 		if (current?.id !== event.pointerId) return;
 		drag.current = null;
-		current.cell.firstElementChild.style.transform = "";
+		(current.cell.firstElementChild as SVGElement).style.transform = "";
 		if (!current.moving || event.type !== "pointerup") return;
 		const target = document.elementFromPoint(event.clientX, event.clientY);
-		if (target?.classList.contains("target")) play(target.dataset.square);
+		if (
+			target instanceof HTMLButtonElement &&
+			target.classList.contains("target")
+		)
+			play(target.dataset.square || "");
 	}
 	function reset() {
-		select(null);
+		select("");
 		setHits(0);
 		setPosition(initial);
 		setMessage("");
 		onReward(null);
 	}
 	function hit() {
+		if (!egg.current) return;
 		const next = hits + 1;
 		setHits(next);
 		setMessage(
@@ -165,7 +189,21 @@ export default function ChessPuzzle({ onReward }) {
 									if (!movable || event.detail === 0) play(square);
 								}}
 							>
-								{movable ? <b className="drag">{piece}</b> : piece}
+								{piece === "♖" || piece === "♔" ? (
+									<svg
+										aria-hidden="true"
+										viewBox="0 0 40 40"
+										className="drag white-piece"
+									>
+										{piece === "♖" ? (
+											<path d="M7 5h6v6h4V5h6v6h4V5h6v11l-5 4v9l4 3v4H8v-4l4-3v-9l-5-4z M8 16h24 M12 20h16 M12 29h16 M9 32h22" />
+										) : (
+											<path d="M20 3v10 M15 7h10 M10 27C-1 15 9 10 16 16Q20 7 24 16C31 10 41 15 30 27L32 35Q20 38 8 35z M16 16l4 8 4-8 M10 27Q20 23 30 27 M9 31Q20 27 31 31" />
+										)}
+									</svg>
+								) : (
+									piece
+								)}
 							</button>
 						);
 					})}

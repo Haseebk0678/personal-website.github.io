@@ -7,3 +7,5 @@ assets/app.js.map
 !src/
 src/*
 !src/style.css
+!src/library.css
+!books.html

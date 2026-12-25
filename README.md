@@ -5,7 +5,7 @@ Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and 
 ## Layout
 
 - `index.html` is the GitHub Pages entry point.
-- `src/` holds the React components and CSS.
+- `src/` holds the React components written in TypeScript and CSS.
 - `assets/` holds the generated browser bundle, images and résumé.
 - `tests/` contains Playwright specs for the site, bookshelf and chess puzzle, plus the coverage reporter. Use GIVEN / WHEN / THEN steps.
 - `.github/workflows/` runs checks against the Docker image.
@@ -32,4 +32,4 @@ From the root, run `docker build -t portfolio .` and then `docker run --rm -p 12
 
 ## Books
 
-Edit the book entries in `src/Bookshelf.jsx`. Each dialog has a “To be added” placeholder for personal notes. Checkmate reveals an egg. Cracking it with three hits unlocks the third book until reset or reload.
+Edit the book entries shared by the portfolio and `books.html` in `src/Bookshelf.tsx`. Each dialog has a “To be added” placeholder for personal notes. Checkmate reveals an egg. Cracking it with three hits unlocks the third book until reset or reload.
